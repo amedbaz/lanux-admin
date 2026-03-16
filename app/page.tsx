@@ -1,65 +1,195 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation'; // هێنانی useRouter بۆ گۆڕینی لاپەڕە
+import Link from "next/link";
+const Page: React.FC = () => {
+  const [username, setUsername] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [error, setError] = useState<string>('');
+  const router = useRouter(); // دروستکردنی ئۆبجێکتی ڕاوتەر
+
+  useEffect(() => {
+    // دروستکردنی ئەستێرەکان بۆ باکگراوند
+    const starsContainer = document.getElementById("stars-bg");
+    if (starsContainer && starsContainer.innerHTML === "") {
+      for (let i = 0; i < 120; i++) {
+        const star = document.createElement("div");
+        star.className = "star-element";
+        star.style.left = Math.random() * 100 + "%";
+        star.style.top = Math.random() * 100 + "%";
+        star.style.animationDuration = (20 + Math.random() * 40) + "s";
+        starsContainer.appendChild(star);
+      }
+    }
+  }, []);
+
+  const handleLogin = () => {
+    // پشکنینی زانیارییەکان
+    if (username === "darfatnazir" && password === "221811") {
+      // ناردنی بەکارهێنەر بۆ لاپەڕەی داشبۆرد
+      // تێبینی: دەبێت ناوی فایلی ناو فۆڵدەری dash کرابێتە page.tsx
+      router.push("/dashboard"); 
+    } else {
+      setError("Wrong username or password");
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") handleLogin();
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div style={styles.body}>
+      <div id="stars-bg" className="stars-container"></div>
+
+      <div style={styles.card}>
+        <div style={styles.logo}>SuperLunax</div>
+        <div style={styles.subText}>Secure Desktop Login</div>
+
+        {error && <div style={styles.errorBox}>{error}</div>}
+
+        <div style={styles.inputGroup}>
+          <input
+            style={styles.input}
+            placeholder="Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            onKeyDown={handleKeyDown}
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div style={styles.inputGroup}>
+          <input
+            style={styles.input}
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onKeyDown={handleKeyDown}
+          />
         </div>
-      </main>
+
+        <button 
+          style={styles.button} 
+          onClick={handleLogin}
+          onMouseOver={(e) => (e.currentTarget.style.transform = 'scale(1.05)')}
+          onMouseOut={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+        >
+          Login
+        </button>
+
+        <div style={styles.footer}>
+          Desktop Management System
+        </div>
+      </div>
+
+      <style>{`
+        .stars-container {
+          position: fixed;
+          width: 100%;
+          height: 100%;
+          top: 0;
+          left: 0;
+          overflow: hidden;
+          z-index: 0;
+        }
+        .star-element {
+          position: absolute;
+          width: 3px;
+          height: 3px;
+          background: white;
+          border-radius: 50%;
+          opacity: 0.8;
+          animation: moveStar linear infinite;
+        }
+        @keyframes moveStar {
+          from { transform: translateY(0); }
+          to { transform: translateY(-1200px); }
+        }
+      `}</style>
     </div>
   );
-}
+};
+
+// ستایلەکانی لاپەڕەکە
+const styles: { [key: string]: React.CSSProperties } = {
+  body: {
+    height: '100vh',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    background: 'linear-gradient(120deg,#020617,#0a1a3a,#0f2a5c)',
+    overflow: 'hidden',
+    color: 'white',
+    position: 'relative'
+  },
+  card: {
+    width: '420px',
+    backgroundColor: 'rgba(10,10,25,0.85)',
+    borderRadius: '20px',
+    padding: '40px',
+    backdropFilter: 'blur(15px)',
+    border: '1px solid rgba(255,255,255,0.1)',
+    boxShadow: '0 40px 80px rgba(0,0,0,0.8)',
+    textAlign: 'center',
+    zIndex: 1
+  },
+  logo: {
+    fontSize: '36px',
+    fontWeight: 600,
+    letterSpacing: '2px',
+    marginBottom: '10px',
+    background: 'linear-gradient(90deg,#4facfe,#00f2fe)',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+  },
+  subText: {
+    fontSize: '13px',
+    color: '#aaa',
+    marginBottom: '30px'
+  },
+  inputGroup: {
+    marginBottom: '15px'
+  },
+  input: {
+    width: '100%',
+    padding: '12px',
+    borderRadius: '10px',
+    border: '1px solid #1e293b',
+    background: '#020617',
+    color: 'white',
+    fontSize: '14px',
+    outline: 'none',
+    transition: '0.2s'
+  },
+  button: {
+    width: '100%',
+    padding: '14px',
+    borderRadius: '10px',
+    border: 'none',
+    background: 'linear-gradient(90deg,#2563eb,#38bdf8)',
+    color: 'white',
+    fontWeight: 600,
+    fontSize: '14px',
+    cursor: 'pointer',
+    transition: '0.3s',
+    marginTop: '10px'
+  },
+  errorBox: {
+    background: '#2a1515',
+    border: '1px solid #ff4d4d',
+    color: '#ff4d4d',
+    padding: '10px',
+    borderRadius: '8px',
+    fontSize: '13px',
+    marginBottom: '15px'
+  },
+  footer: {
+    marginTop: '25px',
+    fontSize: '12px',
+    color: '#888'
+  }
+};
+
+export default Page;
